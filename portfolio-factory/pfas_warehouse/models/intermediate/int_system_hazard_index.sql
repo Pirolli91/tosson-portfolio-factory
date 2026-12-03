@@ -1,13 +1,13 @@
--- Intermediate model: per-(pwsid, sample_point_id, collection_date) EPA Hazard Index
--- screening score across HFPO-DA (10 ppt), PFNA (10 ppt), PFHxS (10 ppt), and PFBS (2000 ppt).
--- Takes MAX component ratio per analyte within a sampling point + date to avoid
--- double-counting split/duplicate lab aliquots before summing across the 4 mixture analytes.
+-- Compute a screening score from results in the same physical sample.
+-- A mixture flag requires at least two detected index constituents.
 
 WITH hi_analytes AS (
     SELECT
         pwsid,
         county_name,
+        facility_id,
         sample_point_id,
+        sample_id,
         collection_date,
         collection_year,
         year_quarter,
@@ -20,7 +20,9 @@ WITH hi_analytes AS (
     GROUP BY
         pwsid,
         county_name,
+        facility_id,
         sample_point_id,
+        sample_id,
         collection_date,
         collection_year,
         year_quarter,
@@ -31,7 +33,9 @@ aggregated AS (
     SELECT
         pwsid,
         county_name,
+        facility_id,
         sample_point_id,
+        sample_id,
         collection_date,
         collection_year,
         year_quarter,
@@ -46,17 +50,21 @@ aggregated AS (
     GROUP BY
         pwsid,
         county_name,
+        facility_id,
         sample_point_id,
+        sample_id,
         collection_date,
         collection_year,
         year_quarter
 )
 
 SELECT
-    pwsid || '|' || sample_point_id || '|' || CAST(collection_date AS VARCHAR) AS hi_event_key,
+    pwsid || '|' || facility_id || '|' || sample_point_id || '|' || sample_id || '|' || CAST(collection_date AS VARCHAR) AS hi_event_key,
     pwsid,
     county_name,
+    facility_id,
     sample_point_id,
+    sample_id,
     collection_date,
     collection_year,
     year_quarter,
@@ -67,5 +75,5 @@ SELECT
     ROUND(pfna_hi_component, 6) AS pfna_hi_component,
     ROUND(pfhxs_hi_component, 6) AS pfhxs_hi_component,
     ROUND(pfbs_hi_component, 6) AS pfbs_hi_component,
-    (hazard_index_score > 1.0) AS above_hi_benchmark_flag
+    (hi_analytes_detected >= 2 AND hazard_index_score > 1.0) AS above_hi_benchmark_flag
 FROM aggregated
