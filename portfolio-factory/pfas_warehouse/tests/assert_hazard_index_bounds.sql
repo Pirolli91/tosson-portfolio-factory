@@ -18,5 +18,4 @@ WHERE hazard_index_score < 0
             + pfbs_hi_component
         )
       ) > 1e-4
-   OR (above_hi_benchmark_flag = TRUE AND hazard_index_score <= 1.0)
-   OR (above_hi_benchmark_flag = FALSE AND hazard_index_score > 1.0)
+   OR above_hi_benchmark_flag <> (hi_analytes_detected >= 2 AND hazard_index_score > 1.0)
