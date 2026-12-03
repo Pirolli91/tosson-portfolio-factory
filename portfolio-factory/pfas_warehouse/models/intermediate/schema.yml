@@ -34,7 +34,7 @@ models:
       (HFPO-DA/10 + PFNA/10 + PFHxS/10 + PFBS/2000, in ppt) vs 1.0 screening benchmark.
     columns:
       - name: hi_event_key
-        description: "Primary key (pwsid|sample_point_id|collection_date)."
+        description: "Primary key (pwsid|facility_id|sample_point_id|sample_id|collection_date)."
         tests:
           - not_null
           - unique
@@ -43,6 +43,6 @@ models:
         tests:
           - not_null
       - name: above_hi_benchmark_flag
-        description: "TRUE when hazard_index_score > 1.0 (screening benchmark)."
+        description: "TRUE when at least two constituents are detected in the same sample and its screening score exceeds 1.0."
         tests:
           - not_null
