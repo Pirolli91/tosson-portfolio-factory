@@ -126,7 +126,7 @@ def fetch_sdwis_nc_counties(dest: Path, *, force: bool = False) -> Path:
             ):
                 merged[pwsid] = {
                     "pwsid": pwsid,
-                    "county_served": county.title(),
+                    "county_served": county.title().replace("Mcdowell", "McDowell"),
                     "city_served": city.title() if city else "",
                     "pws_type_code": norm.get("pws_type_code", pws_type) or pws_type,
                     "source_url": url,
@@ -197,7 +197,7 @@ def _read_county_rows(county_path: Path) -> list[tuple[str, str, str | None, str
             ptype = norm.get("pws_type_code") or None
             surl = norm.get("source_url") or EPA_SDWIS_CWS_URL
             if pwsid not in rows_by_pwsid:
-                rows_by_pwsid[pwsid] = (pwsid, county.title(), city, ptype, surl)
+                rows_by_pwsid[pwsid] = (pwsid, county.title().replace("Mcdowell", "McDowell"), city, ptype, surl)
     return [rows_by_pwsid[k] for k in sorted(rows_by_pwsid)]
 
 
