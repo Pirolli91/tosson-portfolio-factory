@@ -114,8 +114,19 @@ def build_dashboard(
     generated_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     payload = {
         "generated_at_utc": generated_ts,
+        "metric_definitions": {
+            "total_samples": "Analyte result rows in scope. State, county and system totals include PFAS and lithium.",
+            "pfas_samples": "PFAS analyte result rows, including reported nondetects. One physical sample can contribute several rows.",
+            "pfas_detected_samples": "PFAS analyte results reported at or above their minimum reporting level.",
+            "samples_above_mcl_benchmark": "PFAS analyte results strictly above an individual 2024 EPA screening benchmark.",
+            "systems_above_hi_benchmark": "Distinct systems with a sample containing at least two detected index constituents and a summed ratio above 1."
+        },
         "kpis": {
             "total_samples": total_samples,
+            "total_pfas_results": sum(int(c["pfas_samples"]) for c in counties),
+            "source_nc_rows": audit["source_nc_rows"],
+            "loaded_nc_rows": audit["loaded_nc_rows"],
+            "reconciled": audit["reconciled"],
             "total_counties": total_counties,
             "total_systems": total_systems,
             "total_pfas_detections": total_pfas_det,
@@ -310,7 +321,7 @@ def build_dashboard(
           <tr>
             <th data-col="county_name">County</th>
             <th class="num" data-col="systems_monitored">Systems</th>
-            <th class="num" data-col="total_samples">Samples</th>
+            <th class="num" data-col="pfas_samples">PFAS results</th>
             <th class="num" data-col="pfas_detected_samples">PFAS Detections</th>
             <th class="num" data-col="samples_above_mcl_benchmark">Above 2024 MCL Benchmark</th>
             <th class="num" data-col="systems_above_any_2024_benchmark">Systems Above Benchmark</th>
@@ -378,11 +389,11 @@ function badgeHtml(label) {{
 function renderKPIs() {{
   const k = DATA.kpis;
   const cards = [
-    ["Reconciled NC Results", fmtNum(k.total_samples), "Exact match to EPA UCMR 5"],
+    ["PFAS analytical results", fmtNum(k.total_pfas_results), "NC UCMR 5 · lithium excluded"],
     ["NC Counties Screened", fmtNum(k.total_counties), "Mapped via EPA SDWIS"],
     ["NC Water Systems", fmtNum(k.total_systems), "Distinct PWSIDs"],
     ["PFAS Detections (>= MRL)", fmtNum(k.total_pfas_detections), "29 PFAS monitored"],
-    ["Samples Above 2024 MCL Benchmark", fmtNum(k.total_samples_above_mcl_benchmark), "Informational screening"],
+    ["Results Above Individual 2024 Benchmark", fmtNum(k.total_samples_above_mcl_benchmark), "Informational screening"],
     ["Systems Above Any 2024 Benchmark", fmtNum(k.total_systems_above_any_2024_benchmark), "Individual MCL or HI > 1.0"]
   ];
   document.getElementById("kpi-grid").innerHTML = cards.map(([lbl, val, sub]) => `
@@ -448,7 +459,7 @@ function applyFiltersAndRender() {{
     <tr>
       <td><strong>${{esc(c.county_name)}}</strong></td>
       <td class="num">${{fmtNum(c.systems_monitored)}}</td>
-      <td class="num">${{fmtNum(c.total_samples)}}</td>
+      <td class="num">${{fmtNum(c.pfas_samples)}}</td>
       <td class="num">${{fmtNum(c.pfas_detected_samples)}}</td>
       <td class="num">${{fmtNum(c.samples_above_mcl_benchmark)}}</td>
       <td class="num">${{fmtNum(c.systems_above_any_2024_benchmark)}}</td>
